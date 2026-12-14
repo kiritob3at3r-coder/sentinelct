@@ -1,0 +1,1040 @@
+================================================================================
+                        SENTINELCT API DOCUMENTATION
+                Fast, Unlimited Twitter/X Data API with Crypto Intelligence
+================================================================================
+
+Real-time access to Twitter/X data — user profiles, tweets, timelines,
+followers, search, trends, and more. Built for crypto intelligence, contract
+detection, and DexScreener enrichment.
+
+Base URL:  https://api.sentinel-ct.fun
+Docs URL:  https://sentinel-ct.fun/docs
+Version:   1.0.0
+Contact:   support.sentinelct@gmail.com
+
+
+================================================================================
+QUICK START
+================================================================================
+
+1. AUTHENTICATE — Add your API key to every request:
+
+   X-API-Key: sk_live_your_key_here
+
+2. MAKE A REQUEST:
+
+   curl -H "X-API-Key: sk_live_xxx" \
+        "https://api.sentinel-ct.fun/v1/user/info?username=elonmusk"
+
+3. PAGINATE — Use the cursor from the response to get the next page:
+
+   curl -H "X-API-Key: sk_live_xxx" \
+        "https://api.sentinel-ct.fun/v1/user/tweets?username=elonmusk&limit=20&cursor=CURSOR_VALUE"
+
+
+================================================================================
+RESPONSE FORMAT
+================================================================================
+
+Every response follows this structure.
+
+SUCCESS:
+{
+  "status": "success",
+  "data": { ... },
+  "meta": {
+    "credits_used": 18,
+    "credits_remaining": 99982,
+    "rate_limit": {
+      "limit": 60,
+      "remaining": 59,
+      "reset": 1712099200
+    }
+  }
+}
+
+ERROR:
+{
+  "status": "error",
+  "error": {
+    "code": "RATE_LIMIT_EXCEEDED",
+    "message": "Rate limit exceeded. Try again in 43 seconds."
+  }
+}
+
+
+================================================================================
+RATE LIMITING & CREDITS
+================================================================================
+
+RESPONSE HEADERS:
+
+  X-RateLimit-Limit       Requests allowed per 1-min window
+  X-RateLimit-Remaining   Requests remaining in window
+  X-RateLimit-Reset       Window reset timestamp (unix)
+  X-Credits-Used          Credits charged for this request
+  X-Credits-Remaining     Credit balance remaining
+
+RATE LIMITS (based on lifetime spending):
+
+  Total Spent     Rate Limit       Burst
+  ────────────    ────────────     ──────────
+  Free            30 req/min       2 req/sec
+  $5+             60 req/min       5 req/sec
+  $50+            100 req/min      10 req/sec
+  $100+           150 req/min      15 req/sec
+  $250+           300 req/min      30 req/sec
+  $500+           500 req/min      50 req/sec
+  $1,250+         1,000 req/min    100 req/sec
+  $2,500+         2,000 req/min    200 req/sec
+
+CREDIT COSTS:
+
+  Endpoint Type           Cost per item
+  ─────────────────────   ─────────────
+  User profiles           18 credits
+  Tweets / search         15 credits
+  Followers / following   15 credits
+  Trends                  15 credits
+  Minimum per request     15 credits
+
+
+================================================================================
+CRYPTO INTELLIGENCE
+================================================================================
+
+Tweet data is enriched with crypto intelligence:
+
+  • CONTRACT DETECTION — Solana, Ethereum, and Base contract addresses
+    extracted from tweet text, URLs, and images (OCR).
+
+  • DEXSCREENER ENRICHMENT — Detected contracts are enriched with token
+    name, symbol, price, market cap, and liquidity data.
+
+  • REAL-TIME MONITORING — WebSocket stream for instant new tweet alerts
+    from monitored accounts.
+
+  • IMAGE OCR — Image OCR contract detection is exclusive to WebSocket
+    streaming. REST endpoints detect contracts from text and URLs only.
+
+Tweet data is available for 24 hours from detection. For persistent
+storage, cache responses on your end.
+
+
+================================================================================
+SEARCH OPERATORS
+================================================================================
+
+Use Twitter's advanced search operators with /v1/search/tweets:
+
+  Operator          Example                  Description
+  ──────────────    ─────────────────────    ──────────────────────
+  from:             from:elonmusk            Tweets by user
+  to:               to:elonmusk              Replies to user
+  @                 @elonmusk                Mentioning user
+  since:            since:2024-01-01         After date
+  until:            until:2024-12-31         Before date
+  min_faves:        min_faves:1000           Minimum likes
+  min_retweets:     min_retweets:100         Minimum retweets
+  filter:media      filter:media             Has media
+  filter:links      filter:links             Has links
+  lang:             lang:en                  Language filter
+  -filter:replies   -filter:replies          Exclude replies
+
+EXAMPLES:
+  from:elonmusk bitcoin
+    → Elon's tweets about bitcoin
+
+  $SOL min_faves:100 -filter:replies
+    → Popular SOL tweets, no replies
+
+  @pumpdotfun since:2024-01-01 filter:media
+    → Media tweets mentioning pump.fun
+
+
+================================================================================
+ENDPOINTS — USER
+================================================================================
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/info
+──────────────────────────────────────────────────────────────────────────────
+Returns a full Twitter/X user profile by username or user ID.
+
+  Params:    username  (one of)
+             userId    (one of)
+  Credits:   18 per profile
+  Cache:     5 minutes
+
+  Example:
+    curl -H "X-API-Key: sk_live_xxx" \
+         "https://api.sentinel-ct.fun/v1/user/info?username=elonmusk"
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/batch
+──────────────────────────────────────────────────────────────────────────────
+Returns profiles for up to 100 users at once. Supply either comma-separated
+usernames or user IDs.
+
+  Params:    usernames  (comma-separated)  OR
+             userIds    (comma-separated)
+  Credits:   18 per profile returned
+  Max:       100 per request
+
+  Example:
+    curl -H "X-API-Key: sk_live_xxx" \
+         "https://api.sentinel-ct.fun/v1/user/batch?usernames=elonmusk,vitalikbuterin"
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/tweets
+──────────────────────────────────────────────────────────────────────────────
+Returns a paginated timeline of a user's tweets. Use the cursor from the
+response to fetch the next page.
+
+  Params:    username*  (required)
+             limit      (default 20)
+             cursor     (pagination)
+  Credits:   15 per tweet returned
+  Cache:     2 minutes
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/last_tweets
+──────────────────────────────────────────────────────────────────────────────
+Returns the most recent tweets for a user. Faster than /tweets because it
+checks the real-time monitoring cache first. No pagination — returns up to
+20 tweets.
+
+  Params:    username*  (required)
+  Credits:   15 per tweet returned
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/media
+──────────────────────────────────────────────────────────────────────────────
+Returns a paginated list of the user's tweets that contain media (photos,
+videos, GIFs).
+
+  Params:    username*  (required)
+             limit      (default 20)
+             cursor     (pagination)
+  Credits:   15 per tweet returned
+  Cache:     2 minutes
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/followers
+──────────────────────────────────────────────────────────────────────────────
+Returns a paginated list of accounts following the specified user.
+
+  Params:    username*  (required)
+             limit      (default 20)
+             cursor     (pagination)
+  Credits:   15 per follower returned
+  Cache:     10 minutes
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/following
+──────────────────────────────────────────────────────────────────────────────
+Returns a paginated list of accounts the specified user follows. Some users
+have restricted following lists.
+
+  Params:    username*  (required)
+             limit      (default 20)
+             cursor     (pagination)
+  Credits:   15 per following returned
+  Cache:     10 minutes
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/verified_followers
+──────────────────────────────────────────────────────────────────────────────
+Returns only verified (blue checkmark) followers of the specified user.
+
+  Params:    username*  (required)
+             limit      (default 20)
+             cursor     (pagination)
+  Credits:   15 per follower returned
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/mentions
+──────────────────────────────────────────────────────────────────────────────
+Returns tweets that mention (@) the specified user.
+
+  Params:    username*  (required)
+             limit      (default 20)
+  Credits:   15 per tweet returned
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/pinned
+──────────────────────────────────────────────────────────────────────────────
+Returns the user's pinned tweet. Returns null data if the user has no pinned
+tweet.
+
+  Params:    username*  (required)
+  Credits:   15
+  Cache:     5 minutes
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/about
+──────────────────────────────────────────────────────────────────────────────
+Returns extended profile information including professional category, pinned
+tweets, and highlight info.
+
+  Params:    username*  (required)
+  Credits:   18
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/user/search
+──────────────────────────────────────────────────────────────────────────────
+Search for Twitter users by keyword. Matches against usernames, display
+names, and bios.
+
+  Params:    query*  (required)
+             limit   (default 20)
+             cursor  (pagination)
+  Credits:   18 per profile returned
+
+
+================================================================================
+ENDPOINTS — TWEET
+================================================================================
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/tweet/detail
+──────────────────────────────────────────────────────────────────────────────
+Returns complete data for a single tweet including engagement metrics,
+media, and author info.
+
+  Params:    tweetId*  (required)
+  Credits:   15
+  Cache:     1 minute
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/tweet/batch
+──────────────────────────────────────────────────────────────────────────────
+Returns data for up to 100 tweets at once. Supply comma-separated tweet IDs.
+
+  Params:    tweetIds*  (comma-separated, required)
+  Credits:   15 per tweet returned
+  Max:       100 per request
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/tweet/replies
+──────────────────────────────────────────────────────────────────────────────
+Returns tweets that are direct replies to the specified tweet.
+
+  Params:    tweetId*  (required)
+             limit     (default 20)
+             cursor    (pagination)
+  Credits:   15 per reply returned
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/tweet/quotes
+──────────────────────────────────────────────────────────────────────────────
+Returns tweets that quote (retweet with comment) the specified tweet.
+
+  Params:    tweetId*  (required)
+             limit     (default 20)
+             cursor    (pagination)
+  Credits:   15 per quote returned
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/tweet/thread
+──────────────────────────────────────────────────────────────────────────────
+Returns the full conversation thread for a tweet, including the original
+tweet and all replies in the conversation.
+
+  Params:    tweetId*  (required)
+  Credits:   15 per tweet in thread
+
+
+================================================================================
+ENDPOINTS — SEARCH
+================================================================================
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/search/tweets
+──────────────────────────────────────────────────────────────────────────────
+Search for tweets using Twitter's advanced search operators.
+
+  Params:    query*  (required, supports search operators)
+             limit   (default 20)
+             cursor  (pagination)
+             sort    ("latest" | "top")
+  Credits:   15 per tweet returned
+  Cache:     30 seconds
+
+  See SEARCH OPERATORS section above for supported operators.
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/search/users
+──────────────────────────────────────────────────────────────────────────────
+Search for Twitter users by keyword. Matches against usernames, display
+names, and bios.
+
+  Params:    query*  (required)
+             limit   (default 20)
+             cursor  (pagination)
+  Credits:   18 per profile returned
+
+
+================================================================================
+ENDPOINTS — LISTS
+================================================================================
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/list/details
+──────────────────────────────────────────────────────────────────────────────
+Returns metadata for any public Twitter/X list — name, description, member
+count, subscriber count, creator profile, creation date, and banner image.
+
+  Params:    listId*  (required, numeric)
+  Credits:   18
+  Cache:     5 minutes
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/list/tweets
+──────────────────────────────────────────────────────────────────────────────
+Returns tweets from any public Twitter/X list timeline. Provide the numeric
+list ID (visible in the list URL on twitter.com).
+
+  Params:    listId*  (required)
+             limit    (default 20)
+             cursor   (pagination)
+  Credits:   15 per tweet returned
+  Cache:     2 minutes
+
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/list/members
+──────────────────────────────────────────────────────────────────────────────
+Returns members of any public Twitter/X list. Each member is returned as a
+full user profile.
+
+  Params:    listId*  (required)
+             limit    (default 20)
+             cursor   (pagination)
+  Credits:   15 per member returned
+  Cache:     10 minutes
+
+
+================================================================================
+ENDPOINTS — TRENDS
+================================================================================
+
+──────────────────────────────────────────────────────────────────────────────
+GET /v1/trends
+──────────────────────────────────────────────────────────────────────────────
+Returns currently trending topics and hashtags on Twitter. Optionally filter
+by location using WOEID.
+
+  Params:    category  (optional: trending|news|sports|entertainment)
+             woeid     (optional: location ID)
+  Credits:   15 per trend returned
+  Cache:     5 minutes
+
+
+================================================================================
+DATA SCHEMAS
+================================================================================
+
+USER PROFILE:
+{
+  "userId": "44196397",
+  "username": "elonmusk",
+  "name": "Elon Musk",
+  "description": "Mars & Cars, Chips & Dips",
+  "location": "Mars",
+  "url": "https://t.co/xyz",
+  "profileImageUrl": "https://pbs.twimg.com/profile_images/...",
+  "profileBannerUrl": "https://pbs.twimg.com/profile_banners/...",
+  "isVerified": false,
+  "isBlueVerified": true,
+  "followers": 200000000,
+  "following": 800,
+  "tweets": 50000,
+  "likes": 40000,
+  "listed": 150000,
+  "joinedAt": "2009-06-02T00:00:00.000Z"
+}
+
+TWEET:
+{
+  "tweetId": "1234567890123456789",
+  "authorId": "44196397",
+  "authorUsername": "elonmusk",
+  "authorName": "Elon Musk",
+  "authorProfileImage": "https://pbs.twimg.com/...",
+  "content": "The future is electric",
+  "type": "tweet",                    // "tweet" | "retweet" | "quote" | "reply"
+  "media": [
+    {
+      "type": "photo",                // "photo" | "video" | "gif"
+      "url": "https://pbs.twimg.com/...",
+      "thumbnailUrl": "https://pbs.twimg.com/..."
+    }
+  ],
+  "urls": [
+    {
+      "url": "https://t.co/abc",
+      "expandedUrl": "https://example.com/...",
+      "displayUrl": "example.com/..."
+    }
+  ],
+  "hashtags": ["bitcoin"],
+  "mentions": ["pumpdotfun"],
+  "engagement": {
+    "likes": 100000,
+    "retweets": 20000,
+    "replies": 5000,
+    "quotes": 1000,
+    "views": 50000000,
+    "bookmarks": 2000
+  },
+  "tweetCreatedAt": "2024-01-01T12:00:00.000Z",
+  "lang": "en",
+  "source": "Twitter Web App",
+  "conversationId": "1234567890123456789",
+  "inReplyToTweetId": null,
+  "quotedTweetId": null
+}
+
+TREND ITEM:
+{
+  "name": "#Bitcoin",
+  "url": "https://twitter.com/search?q=...",
+  "tweetVolume": 125000,               // may be null
+  "domainContext": "Cryptocurrency"
+}
+
+ERROR RESPONSE:
+{
+  "status": "error",
+  "error": {
+    "code": "BAD_REQUEST",
+    "message": "username required"
+  }
+}
+
+
+================================================================================
+WEBSOCKET STREAM (/v1/stream)
+================================================================================
+
+Real-time tweet stream via WebSocket. This is NOT a REST endpoint — use a
+WebSocket client to connect.
+
+CONNECTION:
+
+  wss://sentinel-ct.fun/v1/stream?apiKey=sk_live_xxx
+
+Pass your API key as a query parameter. The server authenticates you and
+opens the stream. You must subscribe to at least one account within
+30 SECONDS or the connection will be closed (code 4001).
+
+
+────────────────────────────────────────────────────────────────────────────────
+CLIENT → SERVER MESSAGES
+────────────────────────────────────────────────────────────────────────────────
+
+SUBSCRIBE — Start receiving tweets from specific accounts (batchable):
+
+  {"type": "subscribe", "usernames": ["elonmusk", "pumpdotfun", "vitalikbuterin"]}
+
+UNSUBSCRIBE — Stop receiving tweets. Removing all subscriptions closes the
+connection — at least one is required:
+
+  {"type": "unsubscribe", "usernames": ["elonmusk"]}
+
+SETTINGS — Toggle connection settings (currently OCR for image contracts):
+
+  {"action": "settings", "ocr": true}
+
+  OCR is DISABLED by default for faster delivery. When enabled, images in
+  tweets are scanned via Tesseract OCR for contract addresses. Text/URL
+  contract detection is always active.
+
+PING — Keep the connection alive:
+
+  {"type": "ping"}
+
+
+────────────────────────────────────────────────────────────────────────────────
+SERVER → CLIENT EVENTS
+────────────────────────────────────────────────────────────────────────────────
+
+EVENT: connected
+Sent immediately after authentication succeeds.
+
+  {
+    "event": "connected",
+    "data": {
+      "message": "Connected to SentinelCT stream",
+      "plan": "starter"
+    }
+  }
+
+
+EVENT: subscribed
+Confirmation after a subscribe message.
+
+  {
+    "event": "subscribed",
+    "data": {
+      "usernames": ["elonmusk", "pumpdotfun"],
+      "total": 2
+    }
+  }
+
+
+EVENT: unsubscribed
+Confirmation after an unsubscribe message.
+
+  {
+    "event": "unsubscribed",
+    "data": {
+      "usernames": ["elonmusk"],
+      "total": 1
+    }
+  }
+
+
+EVENT: settings_updated
+Confirmation after a settings change.
+
+  {
+    "event": "settings_updated",
+    "data": {"ocrEnabled": true}
+  }
+
+
+EVENT: pong
+Response to a ping message.
+
+  {"type": "pong"}
+
+
+EVENT: new_tweet
+A new tweet was detected from a subscribed account. Costs 15 credits per
+push. Contains the full tweet data with crypto enrichment.
+
+  {
+    "event": "new_tweet",
+    "data": {
+      "tweetId": "1234567890123456789",
+      "authorId": "44196397",
+      "authorUsername": "pumpdotfun",
+      "type": "tweet",
+      "content": "New token launched! CA: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+      "media": [
+        {
+          "type": "photo",
+          "url": "https://pbs.twimg.com/media/...",
+          "thumbnailUrl": "https://pbs.twimg.com/media/..."
+        }
+      ],
+      "urls": [
+        {
+          "url": "https://t.co/abc",
+          "expandedUrl": "https://pump.fun/token/...",
+          "displayUrl": "pump.fun/token/..."
+        }
+      ],
+      "hashtags": ["solana"],
+      "mentions": ["solana"],
+      "engagement": {
+        "likes": 142,
+        "retweets": 56,
+        "replies": 12,
+        "quotes": 3,
+        "views": 45200,
+        "bookmarks": 8
+      },
+      "inReplyToTweetId": null,
+      "inReplyToUserId": null,
+      "conversationId": "1234567890123456789",
+      "quotedTweetId": null,
+      "retweetedTweetId": null,
+      "lang": "en",
+      "source": "Twitter Web App",
+      "tweetCreatedAt": "2026-04-05T12:30:00+00:00",
+      "detectedAt": "2026-04-05T12:30:02.150Z",
+      "crypto": {
+        "hasContract": true,
+        "contracts": [
+          {
+            "address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+            "chain": "solana",
+            "source": "text",
+            "dexData": {
+              "name": "Example Token",
+              "symbol": "EXT",
+              "priceUsd": "0.00042",
+              "marketCap": 420000,
+              "liquidity": 50000,
+              "chain": "solana"
+            }
+          }
+        ],
+        "ocrText": null
+      }
+    }
+  }
+
+  TWEET TYPES — The "type" field is one of "tweet", "retweet", "quote", or
+  "reply":
+    • Retweets have retweetedTweetId set
+    • Quotes have quotedTweetId set
+    • Replies have inReplyToTweetId set
+
+  CONTRACT SOURCES — The "source" field on each contract indicates where it
+  was detected:
+    • "text"      — found in the tweet text
+    • "url"       — extracted from a URL (pump.fun, dexscreener, etc.)
+    • "image_ocr" — detected via OCR from an image (only when OCR enabled)
+
+  OCR BEHAVIOR — When OCR is disabled (default), contracts with
+  "source": "image_ocr" are stripped from the response and ocrText is null.
+  Enable OCR to receive image-detected contracts.
+
+
+EVENT: contract_detected
+Sent when async enrichment discovers contracts in a tweet. May arrive
+shortly after the new_tweet event for the same tweet, once DexScreener data
+is resolved. Same data shape as new_tweet. FREE — no credit cost.
+
+  {
+    "event": "contract_detected",
+    "data": {
+      "tweetId": "1234567890123456789",
+      "authorUsername": "pumpdotfun",
+      "content": "...",
+      "crypto": {
+        "hasContract": true,
+        "contracts": [{"address": "...", "chain": "solana", "source": "text", "dexData": {...}}]
+      }
+    }
+  }
+
+
+EVENT: deleted_tweet
+A previously detected tweet was deleted. FREE — no credit cost.
+
+  {
+    "event": "deleted_tweet",
+    "data": {
+      "tweetId": "1234567890123456789",
+      "authorUsername": "pumpdotfun",
+      "content": "The original tweet text before deletion..."
+    }
+  }
+
+
+EVENT: profile_change
+A subscribed account changed their profile. Only changed fields are
+included. FREE — no credit cost.
+
+  {
+    "event": "profile_change",
+    "data": {
+      "username": "pumpdotfun",
+      "changes": {
+        "name": {"old": "pump.fun", "new": "Pump.Fun Official"},
+        "bio": {"old": "Launch tokens", "new": "The #1 token launcher on Solana"}
+      }
+    }
+  }
+
+  Possible change fields: name, bio, avatar, location.
+
+
+EVENT: error
+Sent when something goes wrong. Connection may be closed after some errors.
+
+  {
+    "event": "error",
+    "data": {
+      "code": "NO_SUBSCRIPTIONS",
+      "message": "No subscriptions set. Send a subscribe message within 30 seconds of connecting."
+    }
+  }
+
+  ERROR CODES:
+    • NO_SUBSCRIPTIONS — No subscriptions within 30 seconds, or all
+      subscriptions removed. Connection will be closed (code 4001).
+
+
+────────────────────────────────────────────────────────────────────────────────
+STREAM NOTES
+────────────────────────────────────────────────────────────────────────────────
+
+  • COST: 15 credits per new_tweet event pushed. contract_detected,
+    deleted_tweet, and profile_change events are FREE.
+
+  • SUBSCRIPTION REQUIRED: You must subscribe to at least one account
+    within 30 seconds of connecting, or the connection will be closed
+    with code 4001.
+
+  • UNSUBSCRIBE ALL = DISCONNECT: Removing all subscriptions closes the
+    connection.
+
+  • CONTRACT DETECTION: Text and URL contracts are always detected. Image
+    OCR contracts require {"action": "settings", "ocr": true}.
+
+  • RECONNECTION: If the connection drops, reconnect and re-subscribe.
+    The server does not persist subscriptions across connections.
+
+
+================================================================================
+STREAM EXAMPLES
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+NODE.JS
+────────────────────────────────────────────────────────────────────────────────
+
+  // npm install ws
+  const WebSocket = require("ws");
+
+  const ws = new WebSocket("wss://sentinel-ct.fun/v1/stream?apiKey=sk_live_xxx");
+
+  ws.on("open", () => {
+    console.log("Connected");
+
+    // Subscribe to accounts
+    ws.send(JSON.stringify({
+      type: "subscribe",
+      usernames: ["pumpdotfun", "elonmusk"]
+    }));
+
+    // Optional: enable OCR for image contract detection
+    ws.send(JSON.stringify({ action: "settings", ocr: true }));
+  });
+
+  ws.on("message", (data) => {
+    const msg = JSON.parse(data);
+
+    switch (msg.event) {
+      case "new_tweet":
+        const tweet = msg.data;
+        console.log(`@${tweet.authorUsername} [${tweet.type}]: ${tweet.content}`);
+
+        // Check for contracts
+        if (tweet.crypto?.contracts?.length > 0) {
+          for (const c of tweet.crypto.contracts) {
+            console.log(`  Contract: ${c.address} (${c.chain})`);
+            if (c.dexData) {
+              console.log(`  Token: ${c.dexData.symbol} — $${c.dexData.priceUsd} — MCap: $${c.dexData.marketCap}`);
+            }
+          }
+        }
+        break;
+
+      case "contract_detected":
+        console.log(`Contract found in tweet by @${msg.data.authorUsername}`);
+        break;
+
+      case "deleted_tweet":
+        console.log(`@${msg.data.authorUsername} deleted: ${msg.data.content}`);
+        break;
+
+      case "profile_change":
+        console.log(`@${msg.data.username} changed profile:`, msg.data.changes);
+        break;
+
+      case "error":
+        console.error(`Stream error: ${msg.data.message}`);
+        break;
+    }
+  });
+
+  ws.on("close", (code) => console.log("Disconnected:", code));
+  ws.on("error", (err) => console.error("Error:", err.message));
+
+
+────────────────────────────────────────────────────────────────────────────────
+PYTHON
+────────────────────────────────────────────────────────────────────────────────
+
+  # pip install websockets
+  import asyncio, json, websockets
+
+  async def stream():
+      uri = "wss://sentinel-ct.fun/v1/stream?apiKey=sk_live_xxx"
+
+      async with websockets.connect(uri) as ws:
+          # Subscribe to accounts
+          await ws.send(json.dumps({
+              "type": "subscribe",
+              "usernames": ["pumpdotfun", "elonmusk"]
+          }))
+
+          # Optional: enable OCR
+          await ws.send(json.dumps({"action": "settings", "ocr": True}))
+
+          async for message in ws:
+              msg = json.loads(message)
+              event = msg.get("event")
+
+              if event == "new_tweet":
+                  tweet = msg["data"]
+                  print(f"@{tweet['authorUsername']} [{tweet['type']}]: {tweet['content']}")
+
+                  for c in tweet.get("crypto", {}).get("contracts", []):
+                      dex = c.get("dexData", {})
+                      symbol = dex.get("symbol", "?") if dex else "?"
+                      print(f"  Contract: {c['address']} ({c['chain']}) — {symbol}")
+
+              elif event == "contract_detected":
+                  print(f"Contract found in tweet by @{msg['data']['authorUsername']}")
+
+              elif event == "deleted_tweet":
+                  print(f"@{msg['data']['authorUsername']} deleted a tweet")
+
+              elif event == "profile_change":
+                  print(f"@{msg['data']['username']} changed profile: {msg['data']['changes']}")
+
+              elif event == "error":
+                  print(f"Error: {msg['data']['message']}")
+
+  asyncio.run(stream())
+
+
+────────────────────────────────────────────────────────────────────────────────
+GO
+────────────────────────────────────────────────────────────────────────────────
+
+  package main
+
+  import (
+      "encoding/json"
+      "fmt"
+      "log"
+      "github.com/gorilla/websocket" // go get github.com/gorilla/websocket
+  )
+
+  func main() {
+      c, _, err := websocket.DefaultDialer.Dial(
+          "wss://sentinel-ct.fun/v1/stream?apiKey=sk_live_xxx", nil,
+      )
+      if err != nil {
+          log.Fatal(err)
+      }
+      defer c.Close()
+
+      // Subscribe
+      c.WriteJSON(map[string]interface{}{
+          "type": "subscribe",
+          "usernames": []string{"pumpdotfun", "elonmusk"},
+      })
+
+      // Optional: enable OCR
+      c.WriteJSON(map[string]interface{}{
+          "action": "settings", "ocr": true,
+      })
+
+      for {
+          _, message, err := c.ReadMessage()
+          if err != nil {
+              log.Fatal(err)
+          }
+          var msg map[string]interface{}
+          json.Unmarshal(message, &msg)
+
+          event, _ := msg["event"].(string)
+          data, _ := msg["data"].(map[string]interface{})
+
+          switch event {
+          case "new_tweet":
+              fmt.Printf("@%s [%s]: %s\n",
+                  data["authorUsername"], data["type"], data["content"])
+          case "contract_detected":
+              fmt.Printf("Contract found: @%s\n", data["authorUsername"])
+          case "deleted_tweet":
+              fmt.Printf("Deleted: @%s\n", data["authorUsername"])
+          case "profile_change":
+              fmt.Printf("Profile change: @%s\n", data["username"])
+          case "error":
+              fmt.Printf("Error: %s\n", data["message"])
+          }
+      }
+  }
+
+
+────────────────────────────────────────────────────────────────────────────────
+BROWSER JAVASCRIPT
+────────────────────────────────────────────────────────────────────────────────
+
+  const ws = new WebSocket("wss://sentinel-ct.fun/v1/stream?apiKey=sk_live_xxx");
+
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ type: "subscribe", usernames: ["pumpdotfun"] }));
+  };
+
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+
+    if (msg.event === "new_tweet") {
+      const t = msg.data;
+      console.log(`@${t.authorUsername}: ${t.content}`);
+
+      if (t.crypto?.contracts?.length) {
+        t.crypto.contracts.forEach(c =>
+          console.log(`  ${c.dexData?.symbol || c.address} on ${c.chain}`)
+        );
+      }
+    }
+
+    if (msg.event === "deleted_tweet") {
+      console.log(`Deleted by @${msg.data.authorUsername}`);
+    }
+  };
+
+  ws.onclose = (e) => console.log("Closed:", e.code);
+
+
+================================================================================
+PRICING
+================================================================================
+
+CREDIT PACKS (crypto payment only, credits never expire):
+
+  Pack          Credits
+  ──────────    ──────────────
+  $4.99         1,100,000
+  $24.99        5,500,000
+  $49.99        11,000,000
+  $99.99        22,000,000
+  $249.99       55,000,000
+  $499.99       110,000,000
+  $1,249.99     275,000,000
+  $2,499.99     660,000,000
+
+Tweet data retained for 24 hours. Cache responses on your end for
+persistent storage.
+
+
+================================================================================
+FOLLOW US
+================================================================================
+
+  Twitter/X:  https://x.com/sentinel_ct
+  Telegram:   https://t.me/sentinelct
+  Support:    support.sentinelct@gmail.com
+  Docs:       https://sentinel-ct.fun/docs
+
+================================================================================

@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node / Python (when we start building)
+node_modules/
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Editors
+.vscode/
+.idea/
+*.swp

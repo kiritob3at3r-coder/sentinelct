@@ -1,0 +1,55 @@
+# Environment
+.env
+*.env.local
+
+# Node
+node_modules/
+api/node_modules/
+package-lock.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Accounts (sensitive)
+scraper/accounts/accounts.json
+accounts.json
+accounts.-test.json
+
+# SSL certs
+nginx/ssl/*.pem
+nginx/ssl/*.key
+
+# Docker
+mongo_data/
+redis_data/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Test files
+test_*.py
+
+# Project docs with sensitive info
+CLAUDE.md
+ADMIN.md
+*PROGRESS*.md
+STRESSFIX_PROGRESS.md
+SECURITY_FIXES_PROGRESS.md
+
+# Frontend build output
+frontend/.next/
+frontend/out/
+frontend/node_modules/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

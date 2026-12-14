@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* SentinelCT - Dark-only theme */
+  :root {
+    --background: 216 28% 7%;        /* #0d1117 */
+    --foreground: 214 32% 91%;       /* #e6edf3 */
+
+    --card: 215 25% 11%;             /* #161b22 */
+    --card-foreground: 214 32% 91%;  /* #e6edf3 */
+
+    --popover: 215 25% 11%;
+    --popover-foreground: 214 32% 91%;
+
+    /* Primary: cyan #22d3ee */
+    --primary: 187 82% 53%;
+    --primary-foreground: 216 28% 7%;
+
+    --secondary: 215 25% 11%;
+    --secondary-foreground: 214 32% 91%;
+
+    --muted: 215 25% 11%;
+    --muted-foreground: 215 14% 57%; /* #8b949e */
+
+    --accent: 215 20% 14%;           /* #21262d */
+    --accent-foreground: 214 32% 91%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 14% 21%;           /* #30363d */
+    --input: 215 14% 21%;
+    --ring: 187 82% 53%;             /* cyan */
+    --radius: 0.5rem;
+
+    /* Brand colors */
+    --cyan: 187 82% 53%;
+    --cyan-foreground: 216 28% 7%;
+    --surface: 215 25% 11%;
+  }
+
+  /* Force dark always */
+  .dark {
+    --background: 216 28% 7%;
+    --foreground: 214 32% 91%;
+    --card: 215 25% 11%;
+    --card-foreground: 214 32% 91%;
+    --popover: 215 25% 11%;
+    --popover-foreground: 214 32% 91%;
+    --primary: 187 82% 53%;
+    --primary-foreground: 216 28% 7%;
+    --secondary: 215 25% 11%;
+    --secondary-foreground: 214 32% 91%;
+    --muted: 215 25% 11%;
+    --muted-foreground: 215 14% 57%;
+    --accent: 215 20% 14%;
+    --accent-foreground: 214 32% 91%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 14% 21%;
+    --input: 215 14% 21%;
+    --ring: 187 82% 53%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Layout Styles */
+.layout-spacing {
+  padding: 1.5rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767px) {
+  .layout-spacing {
+    padding: 1rem;
+  }
+}
+
+/* Mobile navigation drawer */
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 50;
+  background-color: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.mobile-drawer.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-drawer-content {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 100%;
+  background-color: hsl(var(--background));
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+  z-index: 51;
+}
+
+.mobile-drawer.open .mobile-drawer-content {
+  transform: translateX(0);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glow effect */
+.glow-cyan {
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.15);
+}
+
+/* Animated gradient background */
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+/* Count-up fade in */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Code block styling */
+.code-block {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, monospace;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}

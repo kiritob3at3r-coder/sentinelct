@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelCT — Fast, Unlimited Twitter/X Data API</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a2e;--border:#2a2a3e;--primary:#6366f1;--primary-hover:#818cf8;--text:#e2e8f0;--text-muted:#94a3b8;--green:#22c55e;--cyan:#06b6d4;--amber:#f59e0b}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+a{color:var(--primary);text-decoration:none}
+a:hover{color:var(--primary-hover)}
+
+/* Header */
+.header{border-bottom:1px solid var(--border);padding:1rem 0;position:sticky;top:0;background:rgba(10,10,15,0.95);backdrop-filter:blur(10px);z-index:100}
+.container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+.header .container{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.25rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:0.5rem}
+.logo span{color:var(--primary)}
+.header-links{display:flex;gap:1.5rem;align-items:center}
+.header-links a{color:var(--text-muted);font-size:0.9rem;transition:color 0.2s}
+.header-links a:hover{color:var(--text)}
+.btn{display:inline-block;padding:0.55rem 1.25rem;border-radius:8px;font-weight:600;font-size:0.9rem;transition:all 0.2s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover);color:#fff;transform:translateY(-1px)}
+.btn-outline{border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+
+/* Hero */
+.hero{padding:5rem 0 4rem;text-align:center}
+.hero h1{font-size:3.2rem;font-weight:800;line-height:1.15;margin-bottom:1rem;background:linear-gradient(135deg,var(--text),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero .subtitle{font-size:1.2rem;color:var(--text-muted);max-width:600px;margin:0 auto 2rem}
+.hero-buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.badge{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:0.3rem 0.9rem;font-size:0.8rem;color:var(--text-muted);margin-bottom:1.5rem}
+.badge .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:0.4rem;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* Stats */
+.stats{display:flex;justify-content:center;gap:3rem;margin-top:3rem;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-value{font-size:1.8rem;font-weight:700;color:var(--text)}
+.stat-label{font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+
+/* Features */
+.features{padding:4rem 0}
+.section-title{text-align:center;font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+.section-subtitle{text-align:center;color:var(--text-muted);margin-bottom:3rem}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.75rem;transition:border-color 0.2s}
+.feature-card:hover{border-color:var(--primary)}
+.feature-icon{font-size:1.5rem;margin-bottom:0.75rem}
+.feature-card h3{font-size:1.05rem;margin-bottom:0.5rem}
+.feature-card p{color:var(--text-muted);font-size:0.9rem}
+
+/* Code example */
+.code-section{padding:3rem 0}
+.code-block{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;font-family:'SF Mono',Monaco,'Cascadia Code',monospace;font-size:0.85rem;overflow-x:auto;max-width:700px;margin:0 auto;line-height:1.8}
+.code-block .comment{color:#6b7280}
+.code-block .string{color:var(--green)}
+.code-block .key{color:var(--cyan)}
+
+/* Pricing */
+.pricing{padding:4rem 0}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.25rem}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.75rem;text-align:center;transition:border-color 0.2s}
+.price-card.popular{border-color:var(--primary);position:relative}
+.price-card.popular::before{content:"Most Popular";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font-size:0.7rem;font-weight:600;padding:0.2rem 0.8rem;border-radius:999px;text-transform:uppercase;letter-spacing:0.05em}
+.price-name{font-size:1.1rem;font-weight:600;margin-bottom:0.25rem}
+.price-amount{font-size:2.2rem;font-weight:800;margin:0.5rem 0}
+.price-amount span{font-size:0.9rem;font-weight:400;color:var(--text-muted)}
+.price-features{list-style:none;text-align:left;margin:1.25rem 0;font-size:0.85rem;color:var(--text-muted)}
+.price-features li{padding:0.3rem 0;padding-left:1.2rem;position:relative}
+.price-features li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+
+/* CTA */
+.cta{padding:4rem 0;text-align:center}
+.cta h2{font-size:2rem;margin-bottom:0.75rem}
+.cta p{color:var(--text-muted);margin-bottom:1.5rem}
+
+/* Footer */
+.footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;color:var(--text-muted);font-size:0.8rem}
+
+@media(max-width:640px){
+.hero h1{font-size:2rem}
+.stats{gap:1.5rem}
+.feature-grid,.pricing-grid{grid-template-columns:1fr}
+.header-links{gap:0.75rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+<div class="container">
+  <div class="logo">Sentinel<span>CT</span></div>
+  <div class="header-links">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="/docs" class="btn btn-outline">API Docs</a>
+    <a href="/docs" class="btn btn-primary">Get Started</a>
+  </div>
+</div>
+</header>
+
+<section class="hero">
+<div class="container">
+  <div class="badge"><span class="dot"></span>API Online — All Systems Operational</div>
+  <h1>Fast, Unlimited<br>Twitter/X Data API</h1>
+  <p class="subtitle">Real-time Twitter data with crypto intelligence built in. Monitor accounts, search tweets, detect contracts — all through one simple REST API.</p>
+  <div class="hero-buttons">
+    <a href="/docs" class="btn btn-primary">View API Docs</a>
+    <a href="#pricing" class="btn btn-outline">See Pricing</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-value">&lt;2s</div><div class="stat-label">Avg Response</div></div>
+    <div class="stat"><div class="stat-value">99.9%</div><div class="stat-label">Uptime</div></div>
+    <div class="stat"><div class="stat-value">10M+</div><div class="stat-label">API Calls / Mo</div></div>
+    <div class="stat"><div class="stat-value">Unlimited</div><div class="stat-label">Enterprise Plan</div></div>
+  </div>
+</div>
+</section>
+
+<section class="features" id="features">
+<div class="container">
+  <h2 class="section-title">Everything You Need</h2>
+  <p class="section-subtitle">Complete Twitter data access with crypto-native intelligence</p>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h3>Advanced Search</h3>
+      <p>Full-text search with Twitter operators. Filter by date, engagement, media type, and more. Results in milliseconds.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <h3>Real-Time Monitoring</h3>
+      <p>Monitor any Twitter account in real-time. Get new tweets via WebSocket stream within seconds of posting.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">👤</div>
+      <h3>User Profiles</h3>
+      <p>Fetch profiles, timelines, followers, following. Batch lookups for up to 100 users at once.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Trends & Analytics</h3>
+      <p>Current trending topics, engagement metrics, reply threads, quote tweets, and retweet data.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🪙</div>
+      <h3>Crypto Intelligence</h3>
+      <p>Automatic contract detection (EVM + Solana) in tweet text, URLs, and images via OCR. DexScreener enrichment included with every response.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Built for Speed</h3>
+      <p>Reliable infrastructure with 99.9% uptime and automatic failover. Built for scale.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="code-section">
+<div class="container">
+  <h2 class="section-title">Simple Integration</h2>
+  <p class="section-subtitle">One API key, one HTTP call. That's it.</p>
+  <div class="code-block">
+    <span class="comment">// Fetch a user's latest tweets</span><br>
+    <span class="key">const</span> res = <span class="key">await</span> fetch(<span class="string">'https://sentinel-ct.fun/v1/user/tweets?username=elonmusk'</span>, {<br>
+    &nbsp;&nbsp;headers: { <span class="string">'X-API-Key'</span>: <span class="string">'sk_live_your_key_here'</span> }<br>
+    });<br>
+    <span class="key">const</span> { data } = <span class="key">await</span> res.json();<br><br>
+    <span class="comment">// Each tweet includes crypto intelligence</span><br>
+    data.tweets.forEach(t =&gt; {<br>
+    &nbsp;&nbsp;<span class="key">if</span> (t.crypto?.hasContract) {<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;console.log(t.crypto.contracts[0].links.dexscreener);<br>
+    &nbsp;&nbsp;}<br>
+    });
+  </div>
+</div>
+</section>
+
+<section class="pricing" id="pricing">
+<div class="container">
+  <h2 class="section-title">Simple Pricing</h2>
+  <p class="section-subtitle">Pay for what you use. No hidden fees.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-name">Free</div>
+      <div class="price-amount">$0<span>/mo</span></div>
+      <ul class="price-features">
+        <li>100 credits / day</li>
+        <li>100 req / 15 min</li>
+        <li>5 monitored accounts</li>
+        <li>REST API access</li>
+      </ul>
+      <a href="/docs" class="btn btn-outline" style="width:100%">Get Started</a>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Starter</div>
+      <div class="price-amount">$19<span>/mo</span></div>
+      <ul class="price-features">
+        <li>2M credits / month</li>
+        <li>5,000 req / 15 min</li>
+        <li>50 monitored accounts</li>
+        <li>WebSocket stream</li>
+      </ul>
+      <a href="/docs" class="btn btn-outline" style="width:100%">Get Started</a>
+    </div>
+    <div class="price-card popular">
+      <div class="price-name">Pro</div>
+      <div class="price-amount">$49<span>/mo</span></div>
+      <ul class="price-features">
+        <li>6M credits / month</li>
+        <li>50,000 req / 15 min</li>
+        <li>500 monitored accounts</li>
+        <li>Crypto intelligence</li>
+      </ul>
+      <a href="/docs" class="btn btn-primary" style="width:100%">Get Started</a>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Enterprise</div>
+      <div class="price-amount">$149<span>/mo</span></div>
+      <ul class="price-features">
+        <li>Unlimited credits</li>
+        <li>500,000 req / 15 min</li>
+        <li>5,000 monitored accounts</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="/docs" class="btn btn-outline" style="width:100%">Contact Us</a>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="cta">
+<div class="container">
+  <h2>Ready to Build?</h2>
+  <p>Get your API key and start fetching Twitter data in under 60 seconds.</p>
+  <a href="/docs" class="btn btn-primary">View API Documentation</a>
+</div>
+</section>
+
+<footer class="footer">
+<div class="container">
+  SentinelCT &copy; 2026. Fast, unlimited Twitter/X data API. All rights reserved.
+</div>
+</footer>
+
+</body>
+</html>
